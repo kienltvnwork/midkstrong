@@ -1023,7 +1023,7 @@ const GAS_URL = 'https:' + String.fromCharCode(47,47) + 'script.google.com/macro
 const inGas = () => !!(window.google && google.script && google.script.run);
 function call(name, args){
   if (inGas()) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[name](...args));
-  const body = name === 'login' ? { fn:'login', args } : { token: args[0], fn: args[1], args: args[2] };
+  const body = name === 'rpc' ? { token: args[0], fn: args[1], args: args[2] } : { fn: name, args };
   return fetch(GAS_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(r => r.json(), () => { throw new Error('Mất kết nối mạng — thử lại.'); })
     .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
