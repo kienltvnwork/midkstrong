@@ -1050,6 +1050,7 @@ function pinRender(msg, err){
 function showLock(msg){
   PIN.v = ''; PIN.busy = false; PIN.mode = (getToken() && LSx.get('pinCheck')) ? 'pin' : 'login';
   $('lock').classList.remove('hidden'); pinRender(msg, !!msg);
+  if (PIN.mode==='login') call('pinInfo', []).then(r => { const l = (r && r.lens) || []; if (l.length===1 && !+LSx.get('pinLen')){ LSx.set('pinLen', String(l[0])); if (PIN.mode==='login' && !PIN.busy){ if (PIN.v.length===l[0]) pinKey('ok'); else pinRender(msg, !!msg); } } }).catch(()=>{});
 }
 function pinWrong(msg){ PIN.v = ''; pinRender(msg, true); const d = $('pinDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
 function unlockApp(fresh, name){
