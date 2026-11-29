@@ -21,7 +21,7 @@
 :root{--btn:#2677b5;--low:#e8a23a;--under:#7d8a99;--none:#333;--ring:#262b2f;--soft:#a3b0bf;--over2:#ff9d8f;--chip:#22282c;--cdU:#323d4a;--cdL:#6b4a16;--cdO:#21523a;--cdR:#5a2a25;--bg:#0f1214;--card:#181c1f;--line:#2a2f33;--text:#eef1f2;--muted:#8b9499;--accent:#3898D8;--good:#5ad08a;--kcal:#f5b54a;--p:#5ab0f5;--c:#c58af5;--f:#f57a6a;--danger:#f0605a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
-header{position:sticky;top:0;z-index:5;background:rgba(15,18,20,.92);backdrop-filter:blur(8px);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:rgba(15,18,20,.92);backdrop-filter:blur(8px);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 header h1{font-size:18px;margin:0;flex:1}header h1 span{color:var(--accent)}
 main{padding:12px 16px;max-width:640px;margin:0 auto}
 .tab{display:none}.tab.on{display:block}
@@ -131,8 +131,8 @@ nav button{min-height:48px}
 .add{background:var(--accent);color:#fff;border:0;border-radius:10px;width:36px;height:36px;font-size:20px;font-weight:700;cursor:pointer;flex:none}
 .tag{font-size:12px;padding:1px 6px;border-radius:999px;background:#22282c;color:var(--muted);margin-left:4px;vertical-align:middle}
 .tag.ai{background:#2a2140;color:var(--c)}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}
-.sheet .in{background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;width:100%;max-height:90vh;overflow:auto}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end;padding-top:env(safe-area-inset-top)}
+.sheet .in{background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-height:calc(100% - 24px);overflow:auto}
 .handle{width:40px;height:4px;background:#3a4044;border-radius:4px;margin:0 auto 12px}
 .emos{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .emos button{background:#22282c;border:1px solid transparent;border-radius:10px;font-size:20px;width:40px;height:40px;flex:none;cursor:pointer}
@@ -857,7 +857,6 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
 <nav>
   <button class="on" data-tab="today" onclick="go('today')"><i>🍽️</i>Hôm nay</button>
   <button data-tab="train" onclick="go('train')"><i>🏋️</i>Tập luyện</button>
-  <button data-tab="pt" class="needai" onclick="go('pt')"><i>💬</i>PT</button>
   <button data-tab="body" onclick="go('body')"><i>⚖️</i>Cơ thể</button>
   <button data-tab="profile" onclick="go('profile')"><i>👤</i>Hồ sơ</button>
   <button data-tab="settings" onclick="go('settings')"><i>⚙️</i>Cài đặt</button>
