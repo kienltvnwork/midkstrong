@@ -302,9 +302,18 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 .lock{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 30% 20%,#152338,#0f1214 60%);display:flex;align-items:center;justify-content:center;padding:24px}
 .lockin{width:100%;max-width:320px;text-align:center}
 .lockin .logo{font-size:30px;font-weight:800;margin-bottom:6px}.lockin .logo span{color:var(--accent)}
-.lockin input{margin:18px 0 8px;text-align:center;font-size:26px;letter-spacing:10px;padding:14px}
-.lockin .btn{width:100%;margin-top:10px}
-#lockMsg{min-height:18px;color:#ff9d8f}
+.lockin{display:flex;flex-direction:column;align-items:center}
+#lockMsg{min-height:20px;margin:4px 0 26px;font-size:15px}#lockMsg.err{color:#ff9d8f}
+.pin-dots{display:flex;gap:16px;margin-bottom:36px}
+.pin-dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
+.pin-dots span.on{background:var(--accent);border-color:var(--accent)}
+.pin-dots.shake{animation:pinshake .4s}.pin-dots.shake span{border-color:var(--danger)}
+@keyframes pinshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 24px}
+.keypad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:28px;font-weight:500;cursor:pointer}
+.keypad button:active{transform:scale(.95);background:var(--line)}
+.keypad .ghost{background:none;border:0;font-size:16px;color:var(--muted)}
+.lock-hint{margin-top:26px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .ai-off .needai{display:none!important}
 .aioffmsg{display:none}.ai-off .aioffmsg{display:block}
 .setrow{display:flex;align-items:center;gap:12px}.setrow>div{flex:1}
@@ -583,7 +592,7 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
   <div class="card">
     <h3>Ghi nhanh bữa ăn</h3>
     <div class="seg" id="mealSeg"></div>
-    <div class="muted" style="margin-bottom:10px">⭐ Bạn hay ăn bữa <b id="mealName" style="color:var(--text)"></b> — chạm để thêm, chạm tiếp +50g</div>
+    <div class="muted" style="margin-bottom:10px">⭐ Bạn hay ăn bữa <b id="mealName" style="color:var(--text)"></b> — chạm để thêm, chạm tiếp +10g / +1 quả</div>
     <div class="quick" id="quick"></div>
     <div style="margin-top:10px;display:flex;justify-content:space-between">
       <button class="link" onclick="go('lib')">📚 Mở thư viện (<span id="libCount">0</span> món)</button>
@@ -835,16 +844,16 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
   <div class="card setlist">
     <div class="srow" onclick="toggleSec('pin')">
       <span class="sic" style="background:#14263a">🔑</span>
-      <div class="st2"><b>Tài khoản & mật khẩu</b><small id="accSub">Đổi mật khẩu</small></div>
+      <div class="st2"><b>Tài khoản & mã PIN</b><small id="accSub">Đổi mã PIN</small></div>
       <span class="chev" id="chev_pin">›</span>
     </div>
     <div class="sec hidden" id="sec_pin">
       <div class="grid2">
-        <div><label>Mật khẩu hiện tại</label><input id="pinOld" type="password" autocomplete="current-password"></div>
-        <div><label>Mật khẩu mới (từ 4 ký tự)</label><input id="pinNew" type="password" autocomplete="new-password"></div>
+        <div><label>PIN hiện tại</label><input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+        <div><label>PIN mới (4–6 số)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
       </div>
-      <button class="btn" style="width:100%;margin-top:10px" onclick="changePin()">Đổi mật khẩu</button>
-      <div class="muted" style="margin-top:8px;font-size:12px">Cũng đổi được trong Google Sheet, tab <b>Tài khoản</b>. Đổi xong, máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.</div>
+      <button class="btn" style="width:100%;margin-top:10px" onclick="changePin()">Đổi mã PIN</button>
+      <div class="muted" style="margin-top:8px;font-size:12px">Cũng đổi được trong Google Sheet, tab <b>Tài khoản</b> (cột Mật khẩu). Đổi xong, máy khác đang dùng tài khoản này sẽ phải nhập lại PIN.</div>
     </div>
     <div class="srow" onclick="logout()">
       <span class="sic" style="background:#3a1f1d">🚪</span>
@@ -987,16 +996,14 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
 
 <!-- ĐĂNG NHẬP -->
 <div class="lock hidden" id="lock">
-  <form class="lockin" onsubmit="event.preventDefault();doLogin()">
+  <div class="lockin">
     <div class="mk-badge big"><svg><use href="#mkLogo"/></svg></div>
     <div class="logo">MidK<span>Strong</span></div>
-    <div class="muted">Đăng nhập để tiếp tục</div>
-    <input id="loginUser" class="lg-in" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <input id="loginPw" class="lg-in" type="password" placeholder="Mật khẩu" autocomplete="current-password">
-    <div id="lockMsg"></div>
-    <button class="btn" type="submit">🔓 Đăng nhập</button>
-    <div class="muted" style="margin-top:14px;font-size:12px">Chưa có tài khoản / quên mật khẩu? Hỏi chủ app (tài khoản nằm trong Google Sheet, tab <b>Tài khoản</b>).</div>
-  </form>
+    <div id="lockMsg" class="muted">Nhập mã PIN để mở</div>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="keypad" id="keypad"></div>
+    <button class="lock-hint" id="pinForget" onclick="pinForget()">Quên PIN? Đăng nhập lại</button>
+  </div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1022,23 +1029,65 @@ function call(name, args){
     .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
 }
 const api = (fn, ...args) => call('rpc', [getToken(), fn, args]).catch(e => {
-    if (isPinErr(e)){ setToken(''); showLock('Phiên đăng nhập đã hết hạn hoặc mật khẩu vừa đổi — đăng nhập lại.'); }
+    if (isPinErr(e)){ setToken(''); LSx.del('pinCheck'); showLock('Phiên đã hết hạn hoặc PIN vừa đổi — nhập lại PIN.'); }
     throw e;
   });
-function showLock(msg){ $('lock').classList.remove('hidden'); $('lockMsg').textContent = msg || ''; setTimeout(()=>$(($('loginUser').value?'loginPw':'loginUser')).focus(), 150); }
-function doLogin(){
-  const u = $('loginUser').value.trim(), p = $('loginPw').value;
-  if (!u || !p) return $('lockMsg').textContent = 'Nhập tên đăng nhập và mật khẩu';
-  $('lockMsg').textContent = 'Đang đăng nhập…';
-  call('login', [u, p]).then(r=>{
-    setToken(r.token); $('loginPw').value=''; $('lockMsg').textContent=''; $('lock').classList.add('hidden');
-    S.cache = {}; S.months = {}; S.tray = []; refresh(); toast('👋 Chào ' + r.name);
-  }).catch(e=>{
-    const m = String(e.message||e);
-    $('lockMsg').textContent = /AUTH_KHOA/.test(m) ? 'Sai quá nhiều lần — thử lại sau 15 phút.' : /AUTH_TK_KHOA/.test(m) ? 'Tài khoản đang bị khoá.' : /AUTH_SAI/.test(m) ? 'Sai tên đăng nhập hoặc mật khẩu.' : '⚠️ ' + m;
-  });
+const LSx = { get:k=>{ try { return localStorage.getItem('midkstrong_'+k)||''; } catch(e){ return ''; } }, set:(k,v)=>{ try { localStorage.setItem('midkstrong_'+k, v); } catch(e){} }, del:k=>{ try { localStorage.removeItem('midkstrong_'+k); } catch(e){} } };
+const PIN = { v:'', mode:'login', fails:0, busy:false, hiddenAt:0 };
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function rememberPin(p){ let salt = LSx.get('salt'); if (!salt){ salt = Math.random().toString(36).slice(2)+Date.now().toString(36); LSx.set('salt', salt); } LSx.set('pinCheck', await sha256(salt+':'+p)); LSx.set('pinLen', String(p.length)); }
+async function checkLocalPin(p){ const c = LSx.get('pinCheck'); return !!c && c === await sha256(LSx.get('salt')+':'+p); }
+function pinRender(msg, err){
+  const len = +LSx.get('pinLen') || 0, n = Math.max(4, len || PIN.v.length);
+  $('pinDots').className = 'pin-dots';
+  $('pinDots').innerHTML = Array.from({length:n}, (_,i)=>`<span class="${i<PIN.v.length?'on':''}"></span>`).join('');
+  $('keypad').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k==='' ? (!len && PIN.v.length>=4 ? '<button class="ghost" onclick="pinKey(\'ok\')">Mở</button>' : '<span></span>')
+    : `<button class="${k==='⌫'?'ghost':''}" onclick="pinKey('${k}')" aria-label="${k==='⌫'?'Xoá':k}">${k}</button>`).join('');
+  const m = $('lockMsg'); m.className = err ? 'err' : 'muted';
+  m.textContent = msg || (PIN.busy ? 'Đang kiểm tra…' : PIN.mode==='login' ? 'Nhập mã PIN để đăng nhập' : 'Nhập mã PIN để mở');
+  $('pinForget').style.display = PIN.mode==='pin' ? '' : 'none';
 }
-function logout(){ if (!confirm('Đăng xuất khỏi máy này?')) return; setToken(''); location.reload(); }
+function showLock(msg){
+  PIN.v = ''; PIN.busy = false; PIN.mode = (getToken() && LSx.get('pinCheck')) ? 'pin' : 'login';
+  $('lock').classList.remove('hidden'); pinRender(msg, !!msg);
+}
+function pinWrong(msg){ PIN.v = ''; pinRender(msg, true); const d = $('pinDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+function unlockApp(fresh, name){
+  $('lock').classList.add('hidden'); PIN.v = ''; PIN.fails = 0;
+  if (fresh){ S.cache = {}; S.months = {}; S.tray = []; refresh(); if (name) toast('👋 Chào ' + name); }
+  else if (!S.data) refresh();
+}
+async function pinKey(k){
+  if (PIN.busy) return;
+  const len = +LSx.get('pinLen') || 0;
+  if (k==='⌫') PIN.v = PIN.v.slice(0,-1); else if (k!=='ok' && PIN.v.length<6) PIN.v += k;
+  pinRender();
+  if (!(k==='ok' || (len && PIN.v.length===len))) return;
+  const p = PIN.v;
+  if (PIN.mode==='pin'){
+    if (await checkLocalPin(p)) return unlockApp(false);
+    PIN.fails++;
+    if (PIN.fails >= 5){ setToken(''); LSx.del('pinCheck'); PIN.mode='login'; PIN.fails=0; return pinWrong('Sai 5 lần — hãy đăng nhập lại bằng PIN'); }
+    return pinWrong(`Sai mã PIN (còn ${5-PIN.fails} lần)`);
+  }
+  PIN.busy = true; pinRender();
+  try {
+    const r = await call('loginPin', [p]);
+    PIN.busy = false; setToken(r.token); await rememberPin(p); unlockApp(true, r.name);
+  } catch(e){
+    PIN.busy = false; const m = String((e && e.message) || e);
+    pinWrong(/AUTH_TK_KHOA/.test(m) ? 'Tài khoản đang bị khoá.' : /AUTH_KHOA/.test(m) ? 'Sai quá nhiều lần — thử lại sau 15 phút.'
+      : /AUTH_TRUNG/.test(m) ? 'PIN trùng với tài khoản khác — báo chủ app đổi PIN.'
+      : /AUTH_SAI/.test(m) ? 'Sai mã PIN' + (/\|\d/.test(m) ? ' (còn ' + m.split('|')[1] + ' lần)' : '') : '⚠️ ' + m);
+  }
+}
+function pinForget(){ setToken(''); LSx.del('pinCheck'); LSx.del('pinLen'); showLock(''); }
+document.addEventListener('keydown', e => { if ($('lock').classList.contains('hidden')) return; if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key==='Backspace') pinKey('⌫'); else if (e.key==='Enter') pinKey('ok'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ PIN.hiddenAt = Date.now(); return; }
+  if (PIN.hiddenAt && Date.now()-PIN.hiddenAt > 5*60000 && getToken() && LSx.get('pinCheck') && $('lock').classList.contains('hidden')) showLock('');
+});
+function logout(){ if (!confirm('Đăng xuất khỏi máy này?')) return; setToken(''); LSx.del('pinCheck'); LSx.del('pinLen'); location.reload(); }
 
 const MEALS = ['Sáng', 'Trưa', 'Tối', 'Phụ'];
 const MICON = { 'Sáng': '🌅', 'Trưa': '☀️', 'Tối': '🌙', 'Phụ': '🍪' };
@@ -1084,7 +1133,7 @@ const isW = u => u==='g' || u==='ml';
 const base = f => isW(f.unit) ? 100 : 1;
 const per = f => isW(f.unit) ? '100'+f.unit : '1 '+f.unit;
 const amtTxt = (a,u) => isW(u) ? a+u : a+' '+u;
-const stepOf = f => isW(f.unit) ? 50 : 1;
+const stepOf = f => isW(f.unit) ? 10 : 1;
 function calc(f, a){ const k=(Number(a)||0)/base(f); return { kcal:f.kcal*k, protein:f.protein*k, carb:f.carb*k, fat:f.fat*k }; }
 function tot(list){ const t={kcal:0,protein:0,carb:0,fat:0}; (list||[]).forEach(m=>Object.keys(t).forEach(k=>t[k]+=Number(m[k])||0)); return t; }
 const F = id => S.foods.find(f => String(f.id) === String(id));
@@ -1448,7 +1497,7 @@ function renderEditBits(){
 }
 function eBase(){ return { unit:S.ed.f.unit, kcal:+$('eK').value||0, protein:+$('eP').value||0, carb:+$('eC').value||0, fat:+$('eF').value||0 }; }
 function eCalc(){ return S.ed.f ? calc(eBase(), +$('eAmt').value||0) : { kcal:+$('eK2').value||0, protein:+$('eP2').value||0, carb:+$('eC2').value||0, fat:+$('eF2').value||0 }; }
-function eStep(d){ const f=S.ed.f; $('eAmt').value = Math.max(0, n1((+$('eAmt').value||0) + d*(isW(f.unit)?50:0.5))); ePrev(); }
+function eStep(d){ const f=S.ed.f; $('eAmt').value = Math.max(0, n1((+$('eAmt').value||0) + d*stepOf(f))); ePrev(); }
 function ePrev(){
   if (S.ed.f){ const a=+$('eAmt').value; document.querySelectorAll('#ePresets button').forEach((b,i)=>b.classList.toggle('on', S.ed.ps[i]===a)); }
   const c = eCalc(), ch = Math.round(c.kcal)!==Math.round(S.ed.was);
@@ -2601,12 +2650,13 @@ async function toggleAI(on){
 }
 async function changePin(){
   const o = $('pinOld').value, n = $('pinNew').value;
-  if (!o || !n) return toast('Nhập mật khẩu hiện tại và mật khẩu mới');
-  if (n.length < 4) return toast('Mật khẩu mới phải từ 4 ký tự');
-  const st = await run('Đang đổi mật khẩu…', ()=>api('setSettings', { oldPw:o, newPw:n }));
+  if (!o || !n) return toast('Nhập PIN hiện tại và PIN mới');
+  if (!/^\d{4,6}$/.test(n)) return toast('PIN mới phải gồm 4–6 chữ số');
+  const st = await run('Đang đổi mã PIN…', ()=>api('setSettings', { oldPw:o, newPw:n }));
   if (!st) return;
   if (st.token) setToken(st.token);
-  $('pinOld').value=''; $('pinNew').value=''; toast('🔑 Đã đổi mật khẩu — máy này vẫn đăng nhập');
+  await rememberPin(n);
+  $('pinOld').value=''; $('pinNew').value=''; toast('🔑 Đã đổi mã PIN');
 }
 function modelTag(m){
   const s = String(m).toLowerCase(), n = /opus/.test(s) ? 'Opus' : /haiku/.test(s) ? 'Haiku' : /sonnet/.test(s) ? 'Sonnet' : /fable/.test(s) ? 'Fable' : m;
@@ -2627,7 +2677,7 @@ async function loadUsage(){
 }
 
 applyTheme();
-if (getToken()) refresh(); else showLock('');
+showLock(''); if (PIN.mode==='pin') refresh();
 </script>
 </body>
 </html>
