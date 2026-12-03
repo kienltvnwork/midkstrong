@@ -638,7 +638,7 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
     <div class="tot"><b id="resultK" style="font-size:18px"></b><span class="muted" id="resultM"></span></div>
     <div class="row" style="margin-top:10px">
       <button class="btn ghost" onclick="cancelResult()">Huỷ</button>
-      <button class="btn" onclick="saveResult()">Lưu bữa</button>
+      <button class="btn" onclick="resultToTray()">🧺 Thêm vào giỏ</button>
     </div>
   </div>
 
@@ -1163,7 +1163,7 @@ const amtTxt = (a,u) => isW(u) ? a+u : a+' '+u;
 const stepOf = f => isW(f.unit) ? 10 : 1;
 function calc(f, a){ const k=(Number(a)||0)/base(f); return { kcal:f.kcal*k, protein:f.protein*k, carb:f.carb*k, fat:f.fat*k }; }
 function tot(list){ const t={kcal:0,protein:0,carb:0,fat:0}; (list||[]).forEach(m=>Object.keys(t).forEach(k=>t[k]+=Number(m[k])||0)); return t; }
-const F = id => S.foods.find(f => String(f.id) === String(id));
+const F = id => S.foods.find(f => String(f.id) === String(id)) || (S.tmpFoods||[]).find(f => f.id === String(id));   // tmpFoods: món AI đang nằm trong giỏ, chưa lưu
 const roundAmt = (f,a) => isW(f.unit) ? Math.max(0, Math.round(a/10)*10) : Math.max(0, Math.round(a*2)/2);
 const r1 = c => ({ kcal:n1(c.kcal), protein:n1(c.protein), carb:n1(c.carb), fat:n1(c.fat) });
 /* ±10% = đạt · thấp hơn ≥15% = ăn quá ít (cam) · −10→−15% = hơi thiếu (xám) · >+10% = dư (đỏ) */
@@ -1441,7 +1441,7 @@ function trayDel(id){ const i=S.tray.findIndex(x=>String(x.id)===String(id)); if
   undoable('Đã bỏ '+(f?f.name:'món')+' khỏi bữa', ()=>{ S.tray=S.tray.filter(x=>x!==q); renderToday(); }, ()=>{ S.tray.splice(Math.min(i,S.tray.length),0,q); renderToday(); }, ()=>{}); }
 function setAmt(id, v){ const q=S.tray.find(x=>x.id===id); q.amt=Math.max(0, Number(v)||0); renderTrayTotals(); $('tk'+id).innerHTML = tiMac(F(id), q.amt); }
 function tiMac(f, amt){ const m = calc(f, amt); return `<span style="color:var(--kcal)">${Math.round(m.kcal)} kcal</span> · <span style="color:var(--p)">P${g0(m.protein)}</span> · <span style="color:var(--c)">C${g0(m.carb)}</span> · <span style="color:var(--f)">F${g0(m.fat)}</span>`; }
-function clearTray(){ S.tray=[]; renderToday(); }
+function clearTray(){ S.tray=[]; S.tmpFoods=[]; S.trayImgs=null; S.trayNote=''; renderToday(); }
 function trayTot(){ return tot(S.tray.filter(q=>F(q.id)).map(q=>calc(F(q.id), q.amt))); }
 function renderTrayTotals(){ const t=trayTot(); $('trayK').textContent=Math.round(t.kcal)+' kcal'; $('tbK').textContent=fmt(t.kcal)+' kcal';
   const T = S.data.totals;
@@ -1468,12 +1468,17 @@ function renderTray(){
   renderTrayTotals(); renderTrayPick();
 }
 async function saveTray(){
-  const items = S.tray.filter(q=>q.amt>0).map(q=>{ const f=F(q.id); return Object.assign({ foodId:f.id, name:f.name, amt:q.amt, unit:f.unit, source:'thư viện' }, r1(calc(f,q.amt))); });
+  const items = S.tray.filter(q=>q.amt>0 && F(q.id)).map(q=>{ const f=F(q.id), m=r1(calc(f,q.amt));
+    if (!f.tmp) return Object.assign({ foodId:f.id, name:f.name, amt:q.amt, unit:f.unit, source:'thư viện' }, m);
+    const o = Object.assign({ name:f.name, amt:q.amt, unit:f.unit, source:f.src||'AI' }, m);
+    if (f.linkId) o.foodId = f.linkId; else if (f.lib) o.food = { name:f.name, e:f.e, unit:f.unit, kcal:f.kcal, protein:f.protein, carb:f.carb, fat:f.fat, def:f.def, meals:f.meals, src:f.src };
+    return o; });
+  const hasAI = S.tray.some(q=>{ const f=F(q.id); return f && f.tmp; });
   if (!items.length) return toast('Chưa chọn món nào');
   const time = $('trayTime').value || mealTime(S.meal, S.date);
-  const d = await run('Đang lưu…', ()=>api('saveMeals', { date:S.date, meal:S.meal, time, source:'thư viện', items }));
+  const d = await run('Đang lưu…', ()=>api('saveMeals', { date:S.date, meal:S.meal, time, source: hasAI ? 'AI' : 'thư viện', note:S.trayNote||'', images:S.trayImgs||[], items }));
   if (!d) return;
-  S.tray = []; S.trayTime = null; closeTray(); afterSave(d); toast('✅ Đã lưu bữa '+S.meal.toLowerCase()+' lúc '+time);
+  S.tmpFoods = []; S.trayImgs = null; S.trayNote = ''; S.tray = []; S.trayTime = null; closeTray(); afterSave(d); toast('✅ Đã lưu bữa '+S.meal.toLowerCase()+' lúc '+time);
 }
 
 /* ---- Phân tích AI (ảnh/chữ) ---- */
@@ -1521,19 +1526,20 @@ function toBase(it, src){
   const k = (isW(u)?100:1)/a;
   return { name:it.name, e:it.e||'🍽️', unit:u, kcal:n1(it.kcal*k), protein:n1(it.protein*k), carb:n1(it.carb*k), fat:n1(it.fat*k), def:a, meals:[S.meal], src };
 }
-async function saveResult(){
-  const items = S.result.items.filter(it=>it.name.trim()).map(it=>{
-    const exist = S.foods.find(f=>norm(f.name)===norm(it.name));
-    const o = { name:it.name.trim(), amt:it.amt, unit:it.unit, kcal:n1(it.kcal), protein:n1(it.protein), carb:n1(it.carb), fat:n1(it.fat), source:S.result.source };
-    // trùng tên trong thư viện: cùng đơn vị → gắn món cũ; khác đơn vị → không ghi đè thư viện
-    if (it.lib){ if (exist){ if (exist.unit===it.unit) o.foodId = exist.id; } else o.food = toBase(it, S.result.source); }
-    return o;
+/* Kết quả AI / nhập tay → đưa vào giỏ (chưa lưu). Món trùng tên thư viện cùng đơn vị thì gắn món đó; còn lại thành món tạm. */
+function resultToTray(){
+  const its = S.result.items.filter(it=>it.name.trim() && Number(it.amt)>0);
+  if (!its.length) return toast('Chưa có món nào (cần tên và lượng)');
+  S.tmpFoods = S.tmpFoods || [];
+  its.forEach(it=>{
+    const b = toBase(it, S.result.source), exist = S.foods.find(f=>norm(f.name)===norm(it.name) && f.unit===b.unit);
+    const f = Object.assign(b, { id:'tmp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:it.name.trim(), tmp:true, lib:!!it.lib, linkId: it.lib && exist ? exist.id : '' });
+    S.tmpFoods.push(f); S.tray.push({ id:f.id, amt:Number(it.amt) });
   });
-  if (!items.length) return toast('Chưa có món nào');
-  const d = await run('Đang lưu…', ()=>api('saveMeals', { date:S.date, meal:S.meal, time: mealTime(S.meal, S.date), source:S.result.source, note:S.result.note||'', images: foodImgPayload(), items }));
-  if (!d) return;
-  cancelResult(); $('foodText').value=''; clearPhoto('food');
-  afterSave(d); toast('✅ Đã lưu bữa ' + S.meal.toLowerCase());
+  if (S.foodImgs.length) S.trayImgs = (S.trayImgs||[]).concat(foodImgPayload()).slice(0,4);
+  if (S.result.note) S.trayNote = S.result.note;
+  const n = its.length; cancelResult(); $('foodText').value=''; clearPhoto('food');
+  renderToday(); openTray(); toast('🧺 Đã thêm '+n+' món vào giỏ bữa '+S.meal.toLowerCase());
 }
 
 /* ---- Biểu đồ 14 ngày: dư/thiếu trên đầu cột ---- */
