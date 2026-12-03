@@ -68,7 +68,7 @@ nav button i{font-style:normal;font-size:20px}nav button.on{color:var(--accent)}
 .cb-alt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 .cb-s{text-align:left;background:#1f2427;border:1px solid var(--line);border-radius:12px;padding:9px 10px;color:var(--text);font:inherit;cursor:pointer}
 .cb-s b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb-s small{display:block;font-size:12px;color:var(--muted)}.cb-s.on{border-color:var(--accent)}
-.singles{margin-top:12px}.singles summary{cursor:pointer;color:var(--accent);font-size:14px;list-style:none;padding:6px 0}
+.ql-h{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;font-size:17px;font-weight:600;cursor:pointer;text-align:left}.ql-go{font-size:14px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:6px 14px}.singles{margin-top:12px}.singles summary{cursor:pointer;color:var(--accent);font-size:14px;list-style:none;padding:6px 0}
 .singles summary::-webkit-details-marker{display:none}.singles summary:after{content:' ›'}.singles[open] summary:after{content:' ⌄'}
 .qf b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qf small{color:var(--muted);font-size:12px}
@@ -605,8 +605,9 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
   </div>
 
   <div class="card">
-    <h3>Ghi nhanh bữa ăn</h3>
-    <div class="seg" id="mealSeg"></div>
+    <button class="ql-h" id="qlHead" onclick="qlToggle()"><span>Ghi nhanh bữa ăn</span><span class="ql-go" id="qlGo">＋ Ghi bữa</span></button>
+    <div id="qlBody" class="hidden">
+    <div class="seg" id="mealSeg" style="margin-top:14px"></div>
     <div id="combo"></div>
     <details class="singles" id="singles"><summary>Món lẻ hay ăn bữa <b id="mealName"></b></summary>
       <div class="muted" style="margin:8px 0 10px;font-size:13px">Chạm để thêm, chạm tiếp +10g / +1 quả</div>
@@ -626,6 +627,7 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
     </div>
     <input type="file" id="foodFile" accept="image/*" multiple class="hidden" onchange="onFoodPhotos(this)">
     <div style="margin-top:8px"><button class="link" onclick="manual()">Nhập tay số liệu</button></div>
+    </div>
   </div>
 
   <!-- Kết quả AI phân tích -->
@@ -1246,7 +1248,7 @@ async function refresh(date){
   if (d) render(d);
 }
 function shiftDate(k){ const d=pd(S.date); d.setDate(d.getDate()+k); S.tray=[]; refresh(ds(d)); }
-function afterSave(d){ S.months = {}; render(d); if (logOn()) loadMonth(); }
+function afterSave(d){ S.months = {}; render(d); if (!$('qlBody').classList.contains('hidden')) qlToggle(); if (logOn()) loadMonth(); }
 
 function render(d){
   S.rv = (S.rv||0) + 1;
@@ -1261,6 +1263,7 @@ function render(d){
 }
 
 /* ================= HÔM NAY ================= */
+function qlToggle(){ const b=$('qlBody'), open=b.classList.toggle('hidden')===false; $('qlGo').textContent = open ? 'Thu gọn ⌃' : '＋ Ghi bữa'; }
 function renderToday(){
   const d = S.data, t = d.totals, isToday = d.date===d.today;
   $('dateLbl').textContent = isToday ? 'Hôm nay' : d.date.slice(8)+'/'+d.date.slice(5,7);
