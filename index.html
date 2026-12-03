@@ -602,22 +602,14 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
     <div id="bars"></div>
   </div>
 
-  <div class="card sugg needai" id="sugCard" onclick="openSug('have')">
-    <div class="sg-top"><span class="sg-ic">🤖</span><div style="flex:1;min-width:0"><b>Gợi ý bữa tiếp</b><div class="muted" id="sgLine"></div></div><span class="sg-go">›</span></div>
-    <div class="sg-need" id="sgNeed"></div>
-    <div class="sg-modes">
-      <button class="needai" onclick="event.stopPropagation();openSug('have')">🍲 Món có sẵn<small>chụp mâm cơm</small></button>
-      <button class="needai" onclick="event.stopPropagation();openSug('free')">🍽️ Gợi ý thực đơn<small>3 phương án</small></button>
-      <button class="needai" onclick="event.stopPropagation();openSug('scan')">🔎 Phân tích AI<small>hôm nay ăn sao</small></button>
-    </div>
-  </div>
+
 
   <div class="card">
     <button class="ql-h" id="qlHead" onclick="qlToggle()"><span>Ghi nhanh bữa ăn</span><span class="ql-go" id="qlGo">＋ Ghi bữa</span></button>
     <div id="qlBody" class="hidden">
     <div class="seg" id="mealSeg" style="margin-top:14px"></div>
     <div id="combo"></div>
-    <details class="singles" id="singles"><summary>Món lẻ hay ăn bữa <b id="mealName"></b></summary>
+    <details class="singles hidden" id="singles"><summary>Món lẻ hay ăn bữa <b id="mealName"></b></summary>
       <div class="muted" style="margin:8px 0 10px;font-size:13px">Chạm để thêm, chạm tiếp +10g / +1 quả</div>
       <div class="quick" id="quick"></div>
     </details>
@@ -626,7 +618,7 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
       <button class="link" onclick="go('lib');setTimeout(()=>$('q').focus(),50)">🔍 Tìm món</button>
     </div>
     <div class="or">hoặc món mới</div>
-    <div class="muted aioffmsg" style="margin-bottom:8px">🤖 AI đang tắt — món mới thì bấm "Nhập tay số liệu" (bật lại ở tab Cài đặt).</div>
+    <div class="muted aioffmsg" style="margin-bottom:8px">🤖 AI đang tắt — món mới thì thêm vào Thư viện món (bật lại AI ở tab Cài đặt).</div>
     <textarea id="foodText" placeholder="VD: 1 bát phở bò tái, 1 cốc trà đá — hoặc chụp ảnh"></textarea>
     <div id="foodThumbs" class="thumbs"></div>
     <div class="row" style="margin-top:8px">
@@ -634,7 +626,6 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
       <button class="btn ghost needai" onclick="analyze()">✨ Phân tích AI</button>
     </div>
     <input type="file" id="foodFile" accept="image/*" multiple class="hidden" onchange="onFoodPhotos(this)">
-    <div style="margin-top:8px"><button class="link" onclick="manual()">Nhập tay số liệu</button></div>
     </div>
   </div>
 
@@ -655,6 +646,16 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
 
   <div class="card"><h3>Đã ăn <span class="muted" style="font-weight:400;font-size:12px">· chạm để sửa</span><span class="sp"></span><button class="link" onclick="S.sel=S.date;go('log')">Xem nhật ký ›</button></h3><div id="mealList"></div></div>
   <div class="card"><h3>14 ngày gần nhất<span class="sp"></span><span class="muted" style="font-weight:400">so với mục tiêu</span></h3><div id="kcalChart"></div></div>
+
+  <div class="card sugg needai" id="sugCard" onclick="openSug('have')">
+    <div class="sg-top"><span class="sg-ic">🤖</span><div style="flex:1;min-width:0"><b>Gợi ý bữa tiếp</b><div class="muted" id="sgLine"></div></div><span class="sg-go">›</span></div>
+    <div class="sg-need" id="sgNeed"></div>
+    <div class="sg-modes">
+      <button class="needai" onclick="event.stopPropagation();openSug('have')">🍲 Món có sẵn<small>chụp mâm cơm</small></button>
+      <button class="needai" onclick="event.stopPropagation();openSug('free')">🍽️ Gợi ý thực đơn<small>3 phương án</small></button>
+      <button class="needai" onclick="event.stopPropagation();openSug('scan')">🔎 Phân tích AI<small>hôm nay ăn sao</small></button>
+    </div>
+  </div>
 </section>
 
 <!-- ================= NHẬT KÝ ================= -->
@@ -792,7 +793,7 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
     <div class="cal" id="cal"></div>
     <div class="legend">
       <span><i style="background:var(--cdL)"></i>Ăn quá ít (≤ −15%)</span><span><i style="background:var(--cdU)"></i>Hơi thiếu</span><span><i style="background:var(--cdO)"></i>Đạt (±10%)</span><span><i style="background:var(--cdR)"></i>Dư</span>
-      <span><i style="border:1px dashed var(--muted)"></i>Chưa ghi</span><span><i style="background:var(--p);border-radius:50%;width:7px;height:7px"></i>Đủ protein</span><span>🏋️ Tạ · 🏃 Chạy · 🪢 Nhảy dây · ⚽ Bóng đá</span>
+      <span><i style="border:1px dashed var(--muted)"></i>Chưa ghi</span><span><i style="background:var(--p);border-radius:50%;width:7px;height:7px"></i>Đủ protein</span>
     </div>
   </div>
   <div class="card" id="dayCard"></div>
@@ -845,11 +846,6 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
       <div class="st2"><b>Thư viện món</b><small id="libSub">Thêm, sửa, ghim món hay ăn</small></div>
       <span class="chev">›</span>
     </div>
-    <div class="srow" onclick="go('exlib')">
-      <span class="sic" style="background:#1d2333">🏋️</span>
-      <div class="st2"><b>Dữ liệu bài tập</b><small id="exSub">Lịch sử, biểu đồ, kỷ lục từng bài</small></div>
-      <span class="chev">›</span>
-    </div>
   </div>
   <div class="grp-t">AI</div>
   <div class="card setlist">
@@ -893,7 +889,6 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
 
 <nav>
   <button class="on" data-tab="today" onclick="go('today')"><i>🍽️</i>Hôm nay</button>
-  <button data-tab="train" onclick="go('train')"><i>🏋️</i>Tập luyện</button>
   <button data-tab="body" onclick="go('body')"><i>⚖️</i>Cơ thể</button>
   <button data-tab="profile" onclick="go('profile')"><i>👤</i>Hồ sơ</button>
   <button data-tab="settings" onclick="go('settings')"><i>⚙️</i>Cài đặt</button>
@@ -1726,9 +1721,10 @@ function trainStats(){
   return { streak, thisWeek, n7, kc7 };
 }
 /* Tập luyện trong ngày: buổi tạ + cardio (dữ liệu tab Tập luyện) */
-function dayTrain(k){ const W = S.wo || {}; return { str:(W.sessions||[]).filter(s=>s.date===k), cd:(W.runs||[]).filter(r=>r.date===k) }; }
+function dayTrain(k){ const W = {};   // tab Tập luyện đã tắt: không hiện buổi tập ở lịch/nhật ký
+  return { str:(W.sessions||[]).filter(s=>s.date===k), cd:(W.runs||[]).filter(r=>r.date===k) }; }
 function dayTrainHtml(k){
-  if (!S.wo) return '';
+  return '';
   const T = dayTrain(k); if (!T.str.length && !T.cd.length) return '';
   const str = T.str.map(s=>{ const ex=[...new Set(s.sets.map(x=>x.ex))];
     return `<div class="dt-row"><span class="cd-ic">🏋️</span><div class="t"><b>Tập tạ</b> <span class="muted">· ${ex.length} bài · ${s.sets.length} set${s.note?' · '+esc(s.note):''}</span>
@@ -2656,8 +2652,6 @@ function renderProfile(){
       ${tile('Từ lần đầu', wd!=null ? (wd>0?'+':'')+n1(wd) : '–', 'kg', B.first ? 'từ '+dd(B.first.date) : '', wd==null ? '' : wd<=0 ? 'c-good' : 'c-bad')}
       ${tile('Kcal TB 7 ngày', kAvg!=null ? fmt(kAvg) : '–', '', '/ '+fmt(goal.kcal), kAvg==null ? '' : 'c-'+(status(kAvg)==='ok'?'good':status(kAvg)==='over'?'bad':'warn'))}
       ${tile('Đạm TB 7 ngày', pAvg!=null ? Math.round(pAvg) : '–', 'g', '/ '+goal.protein+'g', pAvg==null ? '' : pAvg>=goal.protein*0.95 ? 'c-good' : 'c-warn')}
-      ${(()=>{ const T = trainStats(); return T ? tile('Chuỗi tập', T.streak, 'tuần', T.thisWeek+' buổi/tuần', T.streak?'c-good':'')
-          + tile('Tập 7 ngày', T.n7, 'buổi', T.kc7 ? fmt(T.kc7)+' kcal' : (T.n7?'':'chưa tập')) : tile('Chuỗi tập','…','','đang tải') + tile('Tập 7 ngày','…','',''); })()}
     </div>
     `;
   // Mục tiêu mỗi ngày
