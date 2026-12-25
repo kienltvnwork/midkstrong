@@ -239,19 +239,27 @@ html[data-theme=light] .cd.low{background:linear-gradient(180deg,#f8e6c4,#f1d29a
 .er:active{background:#20262a}
 .eh{display:flex;gap:10px;align-items:center;margin-bottom:6px}.eh b{font-size:17px;display:block}
 .eh .em2{width:44px;height:44px;border-radius:12px;background:#22282c;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
-.bigstep{display:flex;align-items:center;background:#111517;border:1px solid var(--line);border-radius:14px;padding:4px}
+.bigstep{margin-top:12px;display:flex;align-items:center;background:#111517;border:1px solid var(--line);border-radius:14px;padding:4px}
 .bigstep button{width:52px;height:46px;border:0;border-radius:10px;background:#22282c;color:var(--accent);font-size:24px;cursor:pointer}
-.bigstep input{flex:1;border:0;background:none;text-align:right;font-size:26px;font-weight:800;padding:0 4px;min-width:0}
+.bigstep .amt{flex:1;min-width:0;margin:0;display:flex;align-items:baseline;justify-content:center;gap:4px;color:var(--text)}
+.bigstep input{flex:none;width:3ch;max-width:78%;border:0;background:none;text-align:center;font-size:30px;font-weight:800;padding:0;min-width:0;border-radius:0;-moz-appearance:textfield}
 .bigstep input::-webkit-inner-spin-button{display:none}
-.bigstep em{font-style:normal;color:var(--muted);font-size:15px;margin-right:12px;min-width:20px}
+.bigstep em{font-style:normal;color:var(--muted);font-size:15px}
 .presets{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
 .presets button{flex:1;background:#1c2124;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .presets button.on{border-color:var(--accent);color:var(--accent)}
 details{margin-top:12px;background:#15191b;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 details summary{cursor:pointer;font-size:14px;font-weight:600}
-.eprev{margin-top:12px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#1a2638,#172126);border:1px solid #29425e;font-size:13px}
-.eprev b{font-size:22px;color:var(--kcal)}
-.eprev .was{color:var(--muted);text-decoration:line-through;margin-left:6px;font-size:12px}
+.etiles{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;margin-top:12px}
+.etiles div{background:#111517;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
+.etiles small{display:block;font-size:12px;color:var(--muted)}
+.etiles b{display:block;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+.etiles i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}.etiles i.ch{color:var(--text)}
+.eday{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#111517}
+.eday-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.eday-h b{color:var(--text);font-size:14px}
+.eday .tb{margin-top:8px}.eday .tb .lbl{font-variant-numeric:tabular-nums}
+.emh{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:13px;color:var(--muted)}.emh span{flex:1}.emh label{margin:0;font-size:13px}.emh input{width:auto;flex:none;padding:6px 10px}
+.eact{position:sticky;bottom:0;z-index:2;background:var(--card);margin:12px -16px calc(-16px - env(safe-area-inset-bottom));padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
 .sugg{cursor:pointer;background:linear-gradient(135deg,#18223a 0%,#1a1f2b 60%,#221a2b 100%);border:1px solid #33404a;position:relative;overflow:hidden}
 .sugg:before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(197,138,245,.25),transparent 70%)}
 .sg-top{display:flex;align-items:center;gap:10px}
@@ -494,7 +502,7 @@ html[data-theme=light] .bigstep{background:#eef1f2}
 html[data-theme=light] .bigstep button{background:#dee2e5}
 html[data-theme=light] .presets button{background:#e4e8ea}
 html[data-theme=light] details{background:#ebeeef}
-html[data-theme=light] .eprev{background:linear-gradient(135deg,#d5deec,#e3eaee);border:1px solid #b9cbe0}
+html[data-theme=light] .etiles div,html[data-theme=light] .eday{background:#f5f7f8}
 html[data-theme=light] .sugg{background:linear-gradient(135deg,#d4dbed 0%,#dfe2ec 60%,#e5dfec 100%);border:1px solid #c8d1d9}
 html[data-theme=light] .need{background:#dee2e5}
 html[data-theme=light] .sg-modes button{background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.08)}
@@ -973,18 +981,8 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
     <div class="handle"></div>
     <div class="eh"><span class="em2" id="eEmo"></span><div style="flex:1;min-width:0"><b id="eTitle"></b><div class="muted" id="eSub"></div></div></div>
     <div id="eLibBox">
-      <label>Lượng đã ăn</label>
-      <div class="bigstep"><button onclick="eStep(-1)" aria-label="Bớt">−</button><input id="eAmt" type="number" inputmode="decimal" oninput="ePrev()"><em id="eUnit"></em><button onclick="eStep(1)" aria-label="Thêm">+</button></div>
+      <div class="bigstep"><button onclick="eStep(-1)" aria-label="Bớt">−</button><label class="amt"><input id="eAmt" type="number" inputmode="decimal" aria-label="Lượng đã ăn" oninput="ePrev()"><em id="eUnit"></em></label><button onclick="eStep(1)" aria-label="Thêm">+</button></div>
       <div class="presets" id="ePresets"></div>
-      <details id="eMacroBox"><summary>✏️ Sửa dinh dưỡng gốc <span class="muted" id="eBaseLbl"></span></summary>
-        <div class="grid4" style="margin-top:6px">
-          <div><label>Kcal</label><input id="eK" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--p)">Protein</label><input id="eP" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--c)">Carb</label><input id="eC" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--f)">Fat</label><input id="eF" type="number" inputmode="decimal" oninput="ePrev()"></div>
-        </div>
-        <label class="ckline"><input type="checkbox" id="eUpd" checked> 📚 Cập nhật luôn vào thư viện (áp dụng cho lần sau)</label>
-      </details>
     </div>
     <div id="eAiBox">
       <label>Tên món</label><input id="eName">
@@ -996,11 +994,22 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
       </div>
       <label class="ckline"><input type="checkbox" id="eToLib" checked> 📚 Lưu món này vào thư viện</label>
     </div>
-    <label>Bữa</label>
+    <div class="etiles" id="ePrev" aria-live="polite"></div>
+    <div class="eday" id="eDay"></div>
+    <div class="emh"><span>Bữa</span><label for="eTime">Giờ ăn</label><input id="eTime" type="time"></div>
     <div class="seg" id="eMeal"></div>
-    <div class="ttime"><label for="eTime">Giờ ăn</label><input id="eTime" type="time"></div>
-    <div class="eprev" id="ePrev"></div>
-    <div class="row" style="margin-top:12px">
+    <div id="eBaseBox">
+      <details id="eMacroBox"><summary>✏️ Sửa dinh dưỡng gốc <span class="muted" id="eBaseLbl"></span></summary>
+        <div class="grid4" style="margin-top:6px">
+          <div><label>Kcal</label><input id="eK" type="number" inputmode="decimal" oninput="ePrev()"></div>
+          <div><label style="color:var(--p)">Protein</label><input id="eP" type="number" inputmode="decimal" oninput="ePrev()"></div>
+          <div><label style="color:var(--c)">Carb</label><input id="eC" type="number" inputmode="decimal" oninput="ePrev()"></div>
+          <div><label style="color:var(--f)">Fat</label><input id="eF" type="number" inputmode="decimal" oninput="ePrev()"></div>
+        </div>
+        <label class="ckline"><input type="checkbox" id="eUpd" checked> 📚 Cập nhật luôn vào thư viện (áp dụng cho lần sau)</label>
+      </details>
+    </div>
+    <div class="row eact">
       <button class="btn ghost" style="flex:0 0 auto;color:var(--danger)" onclick="eDel()">🗑 Xoá</button>
       <button class="btn ghost" onclick="closeEdit()">Huỷ</button>
       <button class="btn" onclick="eSave()">Lưu</button>
@@ -1582,13 +1591,18 @@ function findMeal(date, id){
   if (S.data && date===S.data.date){ const m=S.data.meals.find(x=>String(x.id)===String(id)); if (m) return m; }
   const md_ = S.months[date.slice(0,7)]; return md_ && (md_.days[date]||[]).find(x=>String(x.id)===String(id));
 }
+/* Tổng các món KHÁC trong ngày đó (chưa tính món đang sửa); null = chưa tải được ngày đó */
+function eRest(date, id){
+  const mo = S.months[date.slice(0,7)], L = S.data && date===S.data.date ? S.data.meals : mo && mo.days[date];
+  return L ? tot(L.filter(m=>String(m.id)!==String(id))) : null;
+}
 function openEdit(date, id){
   const x = findMeal(date, id); if (!x) return;
   const f = x.foodId && hasAmt(x) ? F(x.foodId) : null;
-  S.ed = { date, id, meal: MEALS.includes(x.meal)?x.meal:S.meal, f, x, was:Number(x.kcal)||0 };
+  S.ed = { date, id, meal: MEALS.includes(x.meal)?x.meal:S.meal, f, x, was:tot([x]), rest:eRest(date, id) };
   $('eEmo').textContent = emoOf(x); $('eTitle').textContent = x.name;
   $('eSub').innerHTML = (date===S.data.today?'Hôm nay':date.slice(8)+'/'+date.slice(5,7)) + ' · ' + (x.source==='AI'?'ghi bằng AI':f?'từ thư viện':(x.source||'')) + (x.time?' · '+String(x.time).slice(11):'');
-  $('eLibBox').classList.toggle('hidden', !f); $('eAiBox').classList.toggle('hidden', !!f);
+  $('eLibBox').classList.toggle('hidden', !f); $('eAiBox').classList.toggle('hidden', !!f); $('eBaseBox').classList.toggle('hidden', !f);
   if (f){
     $('eAmt').value = n1(x.amt); $('eUnit').textContent = f.unit; $('eBaseLbl').textContent = '(trên '+per(f)+')';
     $('eK').value=f.kcal; $('eP').value=f.protein; $('eC').value=f.carb; $('eF').value=f.fat; $('eUpd').checked=true; $('eMacroBox').open=false;
@@ -1611,8 +1625,17 @@ function eCalc(){ return S.ed.f ? calc(eBase(), +$('eAmt').value||0) : { kcal:+$
 function eStep(d){ const f=S.ed.f; $('eAmt').value = Math.max(0, n1((+$('eAmt').value||0) + d*stepOf(f))); ePrev(); }
 function ePrev(){
   if (S.ed.f){ const a=+$('eAmt').value; document.querySelectorAll('#ePresets button').forEach((b,i)=>b.classList.toggle('on', S.ed.ps[i]===a)); }
-  const c = eCalc(), ch = Math.round(c.kcal)!==Math.round(S.ed.was);
-  $('ePrev').innerHTML = `<b>${fmt(c.kcal)}</b> kcal${ch?`<span class="was">${fmt(S.ed.was)}</span>`:''} · <span style="color:var(--p)">P ${g0(c.protein)}</span> · <span style="color:var(--c)">C ${g0(c.carb)}</span> · <span style="color:var(--f)">F ${g0(c.fat)}</span>`;
+  const a = $('eAmt'); a.style.width = Math.max(1, String(a.value).length) + 0.4 + 'ch';
+  const c = eCalc(), w = S.ed.was, R = S.ed.rest;
+  // mỗi ô: số của món + chênh lệch so với lúc mở bảng
+  const tile = (n,k,u,col)=>{ const v = k==='kcal' ? fmt : g0, d = Math.round(c[k]) - Math.round(w[k]);
+    return `<div><small>${n}</small><b style="color:${col}">${v(c[k])}${u}</b><i class="${d?'ch':''}">${d ? (d>0?'+':'−')+v(Math.abs(d))+u : '±0'}</i></div>`; };
+  $('ePrev').innerHTML = tile('Kcal','kcal','','var(--kcal)') + tile('Đạm','protein','g','var(--p)') + tile('Carb','carb','g','var(--c)') + tile('Fat','fat','g','var(--f)');
+  $('eDay').classList.toggle('hidden', !R); if (!R) return;
+  const k0 = fmt(R.kcal + w.kcal), k1 = fmt(R.kcal + c.kcal), dt = S.ed.date;
+  $('eDay').innerHTML = `<div class="eday-h"><span>${dt===S.data.today ? 'Cả hôm nay' : 'Cả ngày '+dt.slice(8)+'/'+dt.slice(5,7)}</span><span>${k0!==k1 ? k0+' → ' : ''}<b>${k1}</b> kcal</span></div>`
+    + trayBar('Kcal','kcal','',R.kcal,c.kcal,goal.kcal,'var(--kcal)') + trayBar('Đạm','protein','g',R.protein,c.protein,goal.protein,'var(--p)')
+    + trayBar('Carb','carb','g',R.carb,c.carb,goal.carb,'var(--c)') + trayBar('Fat','fat','g',R.fat,c.fat,goal.fat,'var(--f)');
 }
 async function eSave(){
   const { date, id, f, x } = S.ed, c = r1(eCalc());
