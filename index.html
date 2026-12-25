@@ -259,7 +259,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 .eday-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.eday-h b{color:var(--text);font-size:14px}
 .eday .tb{margin-top:8px}.eday .tb .lbl{font-variant-numeric:tabular-nums}
 .emh{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:13px;color:var(--muted)}.emh span{flex:1}.emh label{margin:0;font-size:13px}.emh input{width:auto;flex:none;padding:6px 10px}
-.eact{position:sticky;bottom:0;z-index:2;background:var(--card);margin:12px -16px calc(-16px - env(safe-area-inset-bottom));padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+.eact{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:2;background:var(--card);margin:12px -16px calc(-16px - env(safe-area-inset-bottom));padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
 .sugg{cursor:pointer;background:linear-gradient(135deg,#18223a 0%,#1a1f2b 60%,#221a2b 100%);border:1px solid #33404a;position:relative;overflow:hidden}
 .sugg:before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(197,138,245,.25),transparent 70%)}
 .sg-top{display:flex;align-items:center;gap:10px}
@@ -325,6 +325,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 .ri .r2{display:grid;grid-template-columns:1.1fr .8fr 1fr 1fr 1fr 1fr;gap:4px;margin-top:6px}
 .ri .r2 label{margin:0 0 2px;font-size:12px}
 .ri input{padding:7px 6px;font-size:13px;min-width:0}
+.ri .ro{display:block;padding:8px 2px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ri .lib{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}
 .ri .lib input{width:auto}
 .oldmeal{font-size:12px;color:var(--muted)}
@@ -641,7 +642,6 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
   <div class="card hidden" id="resultCard">
     <h3 id="resultTitle">Kết quả</h3>
     <div id="resultItems"></div>
-    <button class="link" onclick="addItem()">+ Thêm dòng</button>
     <div class="muted" id="resultNote" style="margin-top:8px"></div>
     <div class="tot"><b id="resultK" style="font-size:18px"></b><span class="muted" id="resultM"></span></div>
     <div class="row" style="margin-top:10px">
@@ -980,35 +980,15 @@ body.ptmode #tab-pt.on>*{max-width:640px;margin-left:auto;margin-right:auto}
   <div class="in">
     <div class="handle"></div>
     <div class="eh"><span class="em2" id="eEmo"></span><div style="flex:1;min-width:0"><b id="eTitle"></b><div class="muted" id="eSub"></div></div></div>
-    <div id="eLibBox">
+    <div>
       <div class="bigstep"><button onclick="eStep(-1)" aria-label="Bớt">−</button><label class="amt"><input id="eAmt" type="number" inputmode="decimal" aria-label="Lượng đã ăn" oninput="ePrev()"><em id="eUnit"></em></label><button onclick="eStep(1)" aria-label="Thêm">+</button></div>
       <div class="presets" id="ePresets"></div>
-    </div>
-    <div id="eAiBox">
-      <label>Tên món</label><input id="eName">
-      <div class="grid4" style="margin-top:4px">
-        <div><label>Kcal</label><input id="eK2" type="number" inputmode="decimal" oninput="ePrev()"></div>
-        <div><label style="color:var(--p)">Protein</label><input id="eP2" type="number" inputmode="decimal" oninput="ePrev()"></div>
-        <div><label style="color:var(--c)">Carb</label><input id="eC2" type="number" inputmode="decimal" oninput="ePrev()"></div>
-        <div><label style="color:var(--f)">Fat</label><input id="eF2" type="number" inputmode="decimal" oninput="ePrev()"></div>
-      </div>
-      <label class="ckline"><input type="checkbox" id="eToLib" checked> 📚 Lưu món này vào thư viện</label>
     </div>
     <div class="etiles" id="ePrev" aria-live="polite"></div>
     <div class="eday" id="eDay"></div>
     <div class="emh"><span>Bữa</span><label for="eTime">Giờ ăn</label><input id="eTime" type="time"></div>
     <div class="seg" id="eMeal"></div>
-    <div id="eBaseBox">
-      <details id="eMacroBox"><summary>✏️ Sửa dinh dưỡng gốc <span class="muted" id="eBaseLbl"></span></summary>
-        <div class="grid4" style="margin-top:6px">
-          <div><label>Kcal</label><input id="eK" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--p)">Protein</label><input id="eP" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--c)">Carb</label><input id="eC" type="number" inputmode="decimal" oninput="ePrev()"></div>
-          <div><label style="color:var(--f)">Fat</label><input id="eF" type="number" inputmode="decimal" oninput="ePrev()"></div>
-        </div>
-        <label class="ckline"><input type="checkbox" id="eUpd" checked> 📚 Cập nhật luôn vào thư viện (áp dụng cho lần sau)</label>
-      </details>
-    </div>
+    <label class="ckline" id="eToLibRow"><input type="checkbox" id="eToLib" checked> 📚 Lưu món này vào thư viện</label>
     <div class="row eact">
       <button class="btn ghost" style="flex:0 0 auto;color:var(--danger)" onclick="eDel()">🗑 Xoá</button>
       <button class="btn ghost" onclick="closeEdit()">Huỷ</button>
@@ -1516,32 +1496,29 @@ async function analyze(){
     items: r.items.map(it=>({ name:it.name, e:it.emoji||'🍽️', amt:n1(it.amount), unit:it.unit||'g', kcal:n1(it.kcal), protein:n1(it.protein), carb:n1(it.carb), fat:n1(it.fat), lib:true })) };
   showResult();
 }
-function manual(){
-  const n = $('foodText').value.trim();
-  S.result = { meal_name: n || 'Bữa ' + S.meal.toLowerCase(), note:'', source:'tay', items:[{ name:n||'', e:'🍽️', amt:100, unit:'g', kcal:0, protein:0, carb:0, fat:0, lib:true }] };
-  showResult();
-}
 function showResult(){
   const r = S.result;
-  $('resultTitle').innerHTML = `${r.source==='AI'?'✨ Kết quả AI':'✍️ Nhập tay'} · bữa ${S.meal.toLowerCase()}`;
+  r.items.forEach(it=>{ if (!it.k0) it.k0 = { amt:Number(it.amt)||0, kcal:it.kcal, protein:it.protein, carb:it.carb, fat:it.fat }; });   // số AI trả về, để nhân theo lượng
+  $('resultTitle').innerHTML = `✨ Kết quả AI · bữa ${S.meal.toLowerCase()}`;
   $('resultItems').innerHTML = r.items.map((it,i)=>`<div class="ri">
     <div class="r1"><span>${it.e}</span><input value="${esc(it.name)}" placeholder="Tên món" data-i="${i}" data-k="name"><button class="x" aria-label="Bỏ món này" onclick="S.result.items.splice(${i},1);showResult()">✕</button></div>
     <div class="r2">
       <div><label>Lượng</label><input type="number" inputmode="decimal" value="${it.amt}" data-i="${i}" data-k="amt"></div>
-      <div><label>Đ.vị</label><input value="${esc(it.unit)}" data-i="${i}" data-k="unit"></div>
-      ${['kcal','protein','carb','fat'].map(k=>`<div><label>${k==='kcal'?'Kcal':k[0].toUpperCase()}</label><input type="number" inputmode="decimal" value="${it[k]}" data-i="${i}" data-k="${k}"></div>`).join('')}
+      <div><label>Đ.vị</label><span class="ro">${esc(it.unit)}</span></div>
+      ${['kcal','protein','carb','fat'].map(k=>`<div><label>${k==='kcal'?'Kcal':k[0].toUpperCase()}</label><span class="ro" data-ro="${i}-${k}">${n1(it[k])}</span></div>`).join('')}
     </div>
     <label class="lib"><input type="checkbox" ${it.lib?'checked':''} data-i="${i}" data-k="lib"> 📚 Lưu vào thư viện (lần sau chạm là có, không tốn token)</label></div>`).join('');
   $('resultItems').querySelectorAll('input').forEach(inp=>inp.oninput=inp.onchange=()=>{
     const it = S.result.items[inp.dataset.i], k = inp.dataset.k;
-    it[k] = k==='lib' ? inp.checked : (k==='name'||k==='unit') ? inp.value : Number(inp.value)||0; updResult();
+    it[k] = k==='lib' ? inp.checked : k==='name' ? inp.value : Number(inp.value)||0;
+    if (k==='amt'){ const o = it.k0; ['kcal','protein','carb','fat'].forEach(m=>{ it[m] = o.amt > 0 ? o[m]*it.amt/o.amt : 0; $('resultItems').querySelector(`[data-ro="${inp.dataset.i}-${m}"]`).textContent = n1(it[m]); }); }
+    updResult();
   });
   $('resultNote').innerHTML = r.note ? '💡 ' + esc(r.note) : '';
   updResult();
   $('resultCard').classList.remove('hidden');
   $('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
 }
-function addItem(){ S.result.items.push({ name:'', e:'🍽️', amt:100, unit:'g', kcal:0, protein:0, carb:0, fat:0, lib:true }); showResult(); }
 function updResult(){ const t=tot(S.result.items); $('resultK').textContent=fmt(t.kcal)+' kcal'; $('resultM').innerHTML=`<span style="color:var(--p)">P ${g0(t.protein)}</span> · <span style="color:var(--c)">C ${g0(t.carb)}</span> · <span style="color:var(--f)">F ${g0(t.fat)}</span>`; }
 function cancelResult(){ $('resultCard').classList.add('hidden'); S.result=null; }
 /** Món theo lượng đã ăn → giá trị gốc (trên 100 g/ml hoặc 1 đơn vị) để lưu thư viện */
@@ -1596,36 +1573,35 @@ function eRest(date, id){
   const mo = S.months[date.slice(0,7)], L = S.data && date===S.data.date ? S.data.meals : mo && mo.days[date];
   return L ? tot(L.filter(m=>String(m.id)!==String(id))) : null;
 }
+function eOwn(x){
+  const ok = hasAmt(x) && Number(x.amt) > 0, unit = ok ? x.unit : 'phần', a = ok ? Number(x.amt) : 1, k = (isW(unit)?100:1)/a;
+  return { unit, def:a, kcal:(Number(x.kcal)||0)*k, protein:(Number(x.protein)||0)*k, carb:(Number(x.carb)||0)*k, fat:(Number(x.fat)||0)*k };
+}
 function openEdit(date, id){
   const x = findMeal(date, id); if (!x) return;
-  const f = x.foodId && hasAmt(x) ? F(x.foodId) : null;
-  S.ed = { date, id, meal: MEALS.includes(x.meal)?x.meal:S.meal, f, x, was:tot([x]), rest:eRest(date, id) };
+  const lib = (x.foodId && hasAmt(x) && F(x.foodId)) || null;
+  // Món không có trong thư viện: dinh dưỡng gốc suy từ chính số đã ghi (không có lượng → tính là 1 phần)
+  const f = lib || eOwn(x);
+  S.ed = { date, id, meal: MEALS.includes(x.meal)?x.meal:S.meal, f, x, lib, was:tot([x]), rest:eRest(date, id) };
   $('eEmo').textContent = emoOf(x); $('eTitle').textContent = x.name;
-  $('eSub').innerHTML = (date===S.data.today?'Hôm nay':date.slice(8)+'/'+date.slice(5,7)) + ' · ' + (x.source==='AI'?'ghi bằng AI':f?'từ thư viện':(x.source||'')) + (x.time?' · '+String(x.time).slice(11):'');
-  $('eLibBox').classList.toggle('hidden', !f); $('eAiBox').classList.toggle('hidden', !!f); $('eBaseBox').classList.toggle('hidden', !f);
-  if (f){
-    $('eAmt').value = n1(x.amt); $('eUnit').textContent = f.unit; $('eBaseLbl').textContent = '(trên '+per(f)+')';
-    $('eK').value=f.kcal; $('eP').value=f.protein; $('eC').value=f.carb; $('eF').value=f.fat; $('eUpd').checked=true; $('eMacroBox').open=false;
-    S.ed.ps = isW(f.unit) ? [...new Set([f.def/2, f.def, f.def*1.5, f.def*2].map(v=>Math.max(10,Math.round(v/10)*10)))] : [0.5,1,2,3];
-  } else {
-    $('eName').value=x.name; $('eK2').value=Math.round(x.kcal); $('eP2').value=n1(x.protein); $('eC2').value=n1(x.carb); $('eF2').value=n1(x.fat);
-    $('eToLib').checked = !x.foodId;
-    $('eToLib').parentElement.classList.toggle('hidden', !!x.foodId);
-  }
+  $('eSub').innerHTML = (date===S.data.today?'Hôm nay':date.slice(8)+'/'+date.slice(5,7)) + ' · ' + (x.source==='AI'?'ghi bằng AI':lib?'từ thư viện':(x.source||'')) + (x.time?' · '+String(x.time).slice(11):'');
+  $('eAmt').value = hasAmt(x) ? n1(x.amt) : 1; $('eUnit').textContent = f.unit;
+  S.ed.a0 = +$('eAmt').value;
+  S.ed.ps = isW(f.unit) ? [...new Set([f.def/2, f.def, f.def*1.5, f.def*2].map(v=>Math.max(10,Math.round(v/10)*10)))] : [0.5,1,2,3];
+  $('eToLib').checked = !x.foodId; $('eToLibRow').classList.toggle('hidden', !!x.foodId);
   $('eTime').value = String(x.time||'').slice(11,16) || MEAL_STD[S.ed.meal] || '';
   renderEditBits(); $('edit').classList.remove('hidden');
 }
 function renderEditBits(){
   $('eMeal').innerHTML = MEALS.map(m=>`<button class="${m===S.ed.meal?'on':''}" onclick="S.ed.meal='${m}';renderEditBits()">${MICON[m]} ${m}</button>`).join('');
-  if (S.ed.f){ const f=S.ed.f; $('ePresets').innerHTML = S.ed.ps.map(v=>`<button onclick="$('eAmt').value=${v};ePrev()">${amtTxt(v,f.unit)}</button>`).join(''); }
+  { const f=S.ed.f; $('ePresets').innerHTML = S.ed.ps.map(v=>`<button onclick="$('eAmt').value=${v};ePrev()">${amtTxt(v,f.unit)}</button>`).join(''); }
   ePrev();
 }
-function eBase(){ return { unit:S.ed.f.unit, kcal:+$('eK').value||0, protein:+$('eP').value||0, carb:+$('eC').value||0, fat:+$('eF').value||0 }; }
-function eCalc(){ return S.ed.f ? calc(eBase(), +$('eAmt').value||0) : { kcal:+$('eK2').value||0, protein:+$('eP2').value||0, carb:+$('eC2').value||0, fat:+$('eF2').value||0 }; }
+function eCalc(){ return calc(S.ed.f, +$('eAmt').value||0); }
 function eStep(d){ const f=S.ed.f; $('eAmt').value = Math.max(0, n1((+$('eAmt').value||0) + d*stepOf(f))); ePrev(); }
 function ePrev(){
-  if (S.ed.f){ const a=+$('eAmt').value; document.querySelectorAll('#ePresets button').forEach((b,i)=>b.classList.toggle('on', S.ed.ps[i]===a)); }
-  const a = $('eAmt'); a.style.width = Math.max(1, String(a.value).length) + 0.4 + 'ch';
+  const a = $('eAmt'); document.querySelectorAll('#ePresets button').forEach((b,i)=>b.classList.toggle('on', S.ed.ps[i]===+a.value));
+  a.style.width = Math.max(1, String(a.value).length) + 0.4 + 'ch';
   const c = eCalc(), w = S.ed.was, R = S.ed.rest;
   // mỗi ô: số của món + chênh lệch so với lúc mở bảng
   const tile = (n,k,u,col)=>{ const v = k==='kcal' ? fmt : g0, d = Math.round(c[k]) - Math.round(w[k]);
@@ -1638,21 +1614,15 @@ function ePrev(){
     + trayBar('Carb','carb','g',R.carb,c.carb,goal.carb,'var(--c)') + trayBar('Fat','fat','g',R.fat,c.fat,goal.fat,'var(--f)');
 }
 async function eSave(){
-  const { date, id, f, x } = S.ed, c = r1(eCalc());
-  const p = Object.assign({ id, date:S.date, meal:S.ed.meal, time:$('eTime').value || '' }, c);
+  const { id, f, x, lib } = S.ed, c = r1(eCalc()), amt = +$('eAmt').value||0;
+  if (!(amt > 0)) return toast('Nhập lượng lớn hơn 0 — muốn bỏ món thì bấm Xoá');
+  const p = Object.assign({ id, date:S.date, meal:S.ed.meal, time:$('eTime').value || '', name: lib ? lib.name : x.name }, c);
+  const add = !x.foodId && $('eToLib').checked;
+  if (hasAmt(x) || add || amt !== S.ed.a0){ p.amt = amt; p.unit = f.unit; }
   let msg = '✅ Đã sửa';
-  if (f){
-    p.amt = +$('eAmt').value||0; p.unit = f.unit; p.name = f.name;
-    const b = eBase();
-    if ($('eUpd').checked && ['kcal','protein','carb','fat'].some(k=>Number(b[k])!==Number(f[k]))){ p.updateFood = { kcal:b.kcal, protein:b.protein, carb:b.carb, fat:b.fat }; msg += ' · 📚 đã cập nhật thư viện'; }
-  } else {
-    p.name = $('eName').value.trim() || x.name;
-    if (!x.foodId && $('eToLib').checked){
-      const it = hasAmt(x) ? Object.assign({ name:p.name, e:'🍽️', amt:Number(x.amt), unit:x.unit }, c) : Object.assign({ name:p.name, e:'🍽️', amt:1, unit:'phần' }, c);
-      p.addFood = Object.assign(toBase(it, x.source==='AI'?'AI':'tay'), { meals:[S.ed.meal] });
-      if (!hasAmt(x)){ p.amt = 1; p.unit = 'phần'; }
-      msg += ' · 📚 đã thêm vào thư viện';
-    }
+  if (add){
+    p.addFood = Object.assign(toBase(Object.assign({ name:x.name, e:'🍽️', amt, unit:f.unit }, c), x.source==='AI'?'AI':'tay'), { meals:[S.ed.meal] });
+    msg += ' · 📚 đã thêm vào thư viện';
   }
   const d = await run('Đang lưu…', ()=>api('updateMeal', p));
   if (!d) return;
